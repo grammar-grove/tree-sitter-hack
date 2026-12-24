@@ -77,6 +77,7 @@ enum TokenType {
   HEREDOC_END_NEWLINE,
   HEREDOC_END,
   EMBEDDED_OPENING_BRACE,
+  EMBEDDED_ARROW,
 };
 
 const char *const TokenTypes[] = {
@@ -86,6 +87,7 @@ const char *const TokenTypes[] = {
     [HEREDOC_END_NEWLINE] = "HEREDOC_END_NEWLINE",        //
     [HEREDOC_END] = "HEREDOC_END",                        //
     [EMBEDDED_OPENING_BRACE] = "EMBEDDED_OPENING_BRACE",  //
+    [EMBEDDED_ARROW] = "EMBEDDED_ARROW",                  //
 };
 
 typedef struct {
@@ -382,6 +384,45 @@ static bool scan_start(Scanner *scanner, TSLexer *lexer) {
   ret("scan_start", true);
 }
 
+// `{$name` in a double quoted string; the token is the brace alone. ~keep
+static bool scan_string_brace(TSLexer *lexer) {
+  if (peek() != '{') {
+    return false;
+  }
+  next();
+  stop();
+  if (peek() != '$') {
+    return false;
+  }
+  next();
+  if (!is_identifier_start_char(peek())) {
+    return false;
+  }
+  set(EMBEDDED_OPENING_BRACE);
+  return true;
+}
+
+// `->` or `?->` in a double quoted string, only when a member name follows. ~keep
+static bool scan_string_arrow(TSLexer *lexer) {
+  if (peek() == '?') {
+    next();
+  }
+  if (peek() != '-') {
+    return false;
+  }
+  next();
+  if (peek() != '>') {
+    return false;
+  }
+  next();
+  stop();
+  if (!is_identifier_start_char(peek())) {
+    return false;
+  }
+  set(EMBEDDED_ARROW);
+  return true;
+}
+
 /**
  * Note: if we return false for a scan, variable value changes are overwritten with the values of
  * the last successful scan. https://tree-sitter.github.io/tree-sitter/creating-parsers#serialize
@@ -408,16 +449,22 @@ static bool scan(Scanner *scanner, TSLexer *lexer, const bool *expected) {
   }
   print("\n");
 
-  if ((expected[HEREDOC_BODY] || expected[HEREDOC_END] || expected[EMBEDDED_OPENING_BRACE]) &&
-      scanner->delimiter.len > 0) {
+  if ((expected[HEREDOC_BODY] || expected[HEREDOC_END]) && scanner->delimiter.len > 0) {
     return scan_body(scanner, lexer);
   }
 
-  if (expected[HEREDOC_START]) {
-    return scan_start(scanner, lexer);
+  // Error recovery marks every token as expected; the string tokens must not match there. ~keep
+  if (!expected[HEREDOC_START]) {
+    if (expected[EMBEDDED_ARROW] && (peek() == '-' || peek() == '?')) {
+      return scan_string_arrow(lexer);
+    }
+    if (expected[EMBEDDED_OPENING_BRACE]) {
+      return scan_string_brace(lexer);
+    }
+    return false;
   }
 
-  return false;
+  return scan_start(scanner, lexer);
 }
 
 void *tree_sitter_hack_external_scanner_create() {

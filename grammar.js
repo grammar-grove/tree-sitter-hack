@@ -415,11 +415,9 @@ const rules = {
 
   // prettier-ignore
   string: $ =>
-    token(
-      choice(
-        /'(\\'|\\\\|\\?[^'\\])*'/,
-        /"(\\"|\\\\|\\?[^"\\])*"/,
-      ),
+    choice(
+      $._single_quoted_string,
+      $._double_quoted_string,
     ),
 
   expression_tree: $ => seq(
@@ -427,7 +425,55 @@ const rules = {
     token(/`[^`]*`/),
   ),
 
-  prefixed_string: $ => seq(field('prefix', $.identifier), $.string),
+  // Breakout single quoted string for symmetry with double quoted strings.
+  _single_quoted_string: $ => /'(\\'|\\\\|\\?[^'\\])*'/,
+
+  // https://docs.hhvm.com/hack/source-code-fundamentals/literals#string-literals__double-quoted-string-literals
+  _double_quoted_string: $ =>
+    seq(
+      '"',
+      rep(
+        choice(
+          $._string_content,
+          $.embedded_expression,
+          $.embedded_braced_expression,
+        ),
+      ),
+      token.immediate('"'),
+    ),
+
+  // One token per run of plain text. The precedence keeps `//` and `/*` inside a string from
+  // being lexed as comments. A `$` or `{` that does not start an interpolation is plain text. ~keep
+  _string_content: $ =>
+    choice(
+      token.immediate(prec(1, /[^"\\${]+/)),
+      token.immediate(prec(1, /\\(.|\r?\n)/)),
+      token.immediate('$'),
+      token.immediate('{'),
+    ),
+
+  embedded_expression: $ =>
+    choice(
+      $.variable,
+      alias($._embedded_subscript_expression, $.subscript_expression),
+      alias($._embedded_selection_expression, $.selection_expression),
+    ),
+
+  _embedded_subscript_expression: $ =>
+    seq($.variable, token.immediate('['), opt($._expression), ']'),
+
+  // The external scanner only produces the arrow when a member name follows it, so that
+  // `"$x->"` stays a variable followed by text. ~keep
+  _embedded_selection_expression: $ =>
+    seq(
+      $.variable,
+      field('selection_operator', alias($._embedded_arrow, '->')),
+      alias($._embedded_member, $.qualified_identifier),
+    ),
+
+  _embedded_member: $ => $.identifier,
+
+  prefixed_string: $ => prec(-1, seq(field('prefix', $.identifier), $.string)),
 
   // Types
 
@@ -1261,6 +1307,7 @@ module.exports = grammar({
     $._heredoc_end_newline,
     $._heredoc_end,
     $._embedded_opening_brace,
+    $._embedded_arrow,
   ],
 
   supertypes: $ => [

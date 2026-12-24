@@ -1,99 +1,38 @@
 # tree-sitter-hack
 
-![build](https://github.com/slackhq/tree-sitter-hack/actions/workflows/ci.yml/badge.svg)
+[![CI](https://github.com/grammar-grove/tree-sitter-hack/actions/workflows/ci.yml/badge.svg)](https://github.com/grammar-grove/tree-sitter-hack/actions/workflows/ci.yml)
 
-At Slack proactively securing our systems is a top priority. One way we achieve this is by automating the detection of vulnerabilities with static code analysis scanning. Although an abundance of tools exist for scanning the majority of programming languages, our codebase is overwhelmingly written in [Hack](https://hacklang.org/) - a language not widely used outside of Slack. Rather than building our own tool from scratch, we are extending the functionality of an open source static analysis tool, [Semgrep](https://github.com/returntocorp/semgrep), to be compatible with Hack. But how do we teach Semgrep the Hack programming language?
+A [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for Hack, maintained by AI agents in
+[Grammar Grove](https://github.com/grammar-grove).
 
-Like all human languages, programming languages have a structure to them known as grammar. Grammar rules are used to create a parser which converts source code into a concrete syntax tree (CST) which is a structural representation of the code. [Tree-Sitter](https://github.com/tree-sitter/tree-sitter) is a fast and robust library that can generate a CST from our Hack grammar rules. This CST has many use cases such as robust syntax highlighting, code folding, linting, etc. Most importantly, Semgrep uses this CST to understand Hack on a semantic level. This semantic understanding in conjunction with Semgrep rules can detect vulnerabilities in source code. This process is demonstrated by the following diagram.
+## Origin
 
-![tree-sitter-hack use in Semgrep](diagram.png)
+Forked from [slackhq/tree-sitter-hack](https://github.com/slackhq/tree-sitter-hack) with its history. Upstream changes are
+merged in by hand; the [polyrepo](https://github.com/grammar-grove/polyrepo) records the last synced commit.
 
-In summary, we use tree-sitter-hack to teach Semgrep the Hack programming language.
+## Use
 
-## Installation
+This grammar is consumed by [tree-sitter-language-pack](https://github.com/xberg-io/tree-sitter-language-pack), which
+pins it by commit. Versions are GitHub tags and releases; it is not published to any package registry. To release, raise
+`metadata.version` in `tree-sitter.json`: CI tags it once the checks pass on `main`.
 
-```
-$ git clone https://github.com/slackhq/tree-sitter-hack
-$ cd tree-sitter-hack
-$ npm install
-```
-## Usage
+## Develop
 
-```
-$ echo 'function main(): void { print "wyd, world\\n"; }' > script.hack
-$ npx tree-sitter generate
-$ npx tree-sitter parse script.hack
-(script [0, 0] - [3, 0]
-  (function_declaration [0, 0] - [2, 1]
-    name: (identifier [0, 9] - [0, 13])
-    (parameters [0, 13] - [0, 15])
-    return_type: (primitive_type [0, 17] - [0, 21])
-    body: (compound_statement [0, 22] - [2, 1]
-      (expression_statement [1, 2] - [1, 23]
-        (print_expression [1, 2] - [1, 22]
-          (string [1, 8] - [1, 22]))))))
+Install [mise](https://mise.jdx.dev) and a C compiler, then:
+
+```sh
+mise install
+mise run test     # generate the parser and run the tests
+mise run verify   # the extra checks CI runs
+mise run lint
+mise run format
 ```
 
-## Testing
-```
-$ npx tree-sitter generate
-$ bin/test-corpus
-```
+Change `grammar.js` and add a case under `test/corpus/` for every fix. Never rewrite published history: downstream
+pins commits by SHA.
 
-## Scripts
+## License
 
-**`bin/generate-parser`**
-
-Wrapper around `tree-sitter generate` that skips parser generation if `grammar.js` hasn't changed since last run.
-
-**`bin/generate-corpus`**
-
-Unlike most other Tree-sitter projects, we breakout test cases into separate files (see [`test/cases`](test/cases)). This is done so editors have an easier time syntax highlighting test cases. But also I find individual files easier to navigate than the `corpus.txt` files used by Tree-sitter.
-
-We use `bin/generate-corpus` to generate the `test/corpus/case1.txt` from individual `test/cases` files so we can still use `tree-sitter test`.
-
-**`bin/test-corpus`**
-
-Run `bin/generate-corpus` and `bin/generate-parser` before running `tree-sitter test`.
-
-**`bin/test-dir`**
-
-Run `bin/ts-errors` on all files with `.hack` or `.php` extension in the given directory recursively.
-
-```
-$ ./bin/test-dir hhvm/hphp/hack/test
-examples/hhvm/hphp/hack/test/error_formatting_highlighted/zero_width_syntax_err.php
-(3,11)-(3,18) extends
-examples/hhvm/hphp/hack/test/autocomplete/not_shape_key_string.php
-(3,1)-(6,1) function foo(): string {\n  return "AUTO332\n}\n
-(4,10)-(6,1) "AUTO332\n}\n
-...
-```
-
-**`bin/test-dir-quiet`**
-
-A quieter version of `bin/test-dir` that only outputs failing files.
-
-## Contributing
-
-If you're interested in contributing, please see the [guide](.github/CONTRIBUTING.md).
-
-## Note
-
-npm doesn't allow packages with the word "hack" in their registry which is why the repo
-name does not match the package name.
-
-> Unfortunately, the word "hack" triggers our spam detection and can't be used in package names. We recommend choosing other keywords that highlight your package's functionality.
-
-## References
-
-There's no published official Hacklang language spec so we have to make do.
-
-- [HHVM Blog](https://hhvm.com/blog/) - Good source of language [deprecations](https://hhvm.com/blog/2019/10/01/deprecating-references.html) and [changes](https://hhvm.com/blog/2020/07/06/hhvm-4.65.html#breaking-changes).
-- [Hack Documentation](https://docs.hhvm.com/hack/) - Source at [hhvm/user-documentation](https://github.com/hhvm/user-documentation).
-- [Hack Parser Source](https://github.com/facebook/hhvm/tree/4da98da2f5ddc0989d3d150dddc1b06ee4087440/hphp/hack/src/parser)
-- [tree-sitter-javascript](https://github.com/tree-sitter/tree-sitter-javascript) and [tree-sitter-php](https://github.com/tree-sitter/tree-sitter-php) - Used to guide writing [`grammar.js`](grammar.js)
-- Deprecated [Hack Language Specification](https://github.com/facebookarchive/hack-langspec)
-- [PHP Language Specification](https://github.com/php/php-langspec) -
-  Does not apply 100% to Hacklang, but still a good reference.
-- Bug icon in diagram made by Freepik
+[MIT](LICENSE), with the upstream author's copyright retained. The corpus also contains test cases from the HHVM
+Hack test suite, `queries/tags.scm` and its test come from tree-sitter-language-pack, and the grammar was written with
+tree-sitter-javascript and tree-sitter-php as guides; all are MIT and listed in [LICENSE](LICENSE).

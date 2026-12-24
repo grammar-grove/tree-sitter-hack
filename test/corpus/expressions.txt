@@ -3200,3 +3200,23 @@ Set<classname<SomeClass>> {
         (qualified_identifier
           (identifier))
         (identifier)))))
+
+==========================
+Delimited comment boundaries
+==========================
+
+/**/ 1;
+/***/ 2;
+/* a * b / c ** d */ 3;
+/*/ x */ 4;
+/* x **/ 5;
+/*
+ * y
+ **
+ */ 6;
+/* a */ 7; /* b */
+/* // */ 8;
+
+---
+
+(script (comment) (expression_statement (integer)) (comment) (expression_statement (integer)) (comment) (expression_statement (integer)) (comment) (expression_statement (integer)) (comment) (expression_statement (integer)) (comment) (expression_statement (integer)) (comment) (expression_statement (integer)) (comment) (comment) (expression_statement (integer)))

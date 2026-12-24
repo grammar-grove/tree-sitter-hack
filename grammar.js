@@ -1023,7 +1023,9 @@ const rules = {
 
   // Misc
 
-  comment: ($) => token(choice(seq("//", /.*/), seq("/*", /[^*]*\*+([^/*][^*]*\*+)*/, "/"))),
+  // A delimited comment ends at the first "*/": its body is any character but "*", or a run of "*"
+  // followed by a character that neither continues the run nor closes the comment. ~keep
+  comment: ($) => token(choice(seq("//", /.*/), seq("/*", /([^*]|\*+[^*/])*/, /\*+\//))),
 
   // Future Deprecations
 

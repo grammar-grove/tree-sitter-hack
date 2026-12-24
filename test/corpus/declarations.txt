@@ -45,16 +45,16 @@ Module attribute
 ---
 
 (script
-      (module_attribute
-        (identifier)
-        (qualified_identifier
-          (identifier))
-        (arguments
-          (argument
-            (scoped_identifier
-              (qualified_identifier
-                (identifier))
-              (identifier))))))
+  (module_attribute
+    (identifier)
+    (qualified_identifier
+      (identifier))
+    (arguments
+      (argument
+        (scoped_identifier
+          (qualified_identifier
+            (identifier))
+          (identifier))))))
 
 ==========================
 Attribute
@@ -444,47 +444,47 @@ abstract class WithConstant {
 
 ---
 
-  (script
-    (class_declaration
-      (abstract_modifier)
-      (identifier)
-      (member_declarations
-        (context_const_declaration
-          (abstract_modifier)
-          (identifier)
-          (capability_list
-            (capability
-              (identifier))))
-        (context_const_declaration
-          (abstract_modifier)
-          (identifier)
-          (capability_list
-            (capability
-              (identifier))))
-        (context_const_declaration
-          (abstract_modifier)
-          (identifier)
-          (capability_list
-            (capability
-              (identifier)))
-          (capability_list
-            (capability
-              (identifier))
-            (capability
-              (identifier))))
-        (context_const_declaration
-          (identifier)
-          (capability_list
-            (capability
-              (identifier))))
-        (context_const_declaration
-          (identifier)
-          (capability_list
-            (capability
-              (identifier)))
-          (capability_list
-            (capability
-              (identifier)))))))
+(script
+  (class_declaration
+    (abstract_modifier)
+    (identifier)
+    (member_declarations
+      (context_const_declaration
+        (abstract_modifier)
+        (identifier)
+        (capability_list
+          (capability
+            (identifier))))
+      (context_const_declaration
+        (abstract_modifier)
+        (identifier)
+        (capability_list
+          (capability
+            (identifier))))
+      (context_const_declaration
+        (abstract_modifier)
+        (identifier)
+        (capability_list
+          (capability
+            (identifier)))
+        (capability_list
+          (capability
+            (identifier))
+          (capability
+            (identifier))))
+      (context_const_declaration
+        (identifier)
+        (capability_list
+          (capability
+            (identifier))))
+      (context_const_declaration
+        (identifier)
+        (capability_list
+          (capability
+            (identifier)))
+        (capability_list
+          (capability
+            (identifier)))))))
 
 ==========================
 Class parameter visibility
@@ -2000,33 +2000,33 @@ function has_fn_args(
 
 ---
 
-  (script
-    (function_declaration
-      (identifier)
-      (parameters
-        (parameter
-          (function_type_specifier
-            (type_specifier))
-          (variable))
-        (parameter
-          (function_type_specifier
-            (capability_list
-              (capability
-                (identifier))
-              (capability
-                (identifier)))
-            (type_specifier))
-          (variable))
-        (parameter
-          (function_type_specifier
-            (capability_list)
-            (type_specifier))
-          (variable)))
-      (capability_list
-        (capability
-          (variable)))
-      (type_specifier)
-      (compound_statement)))
+(script
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (function_type_specifier
+          (type_specifier))
+        (variable))
+      (parameter
+        (function_type_specifier
+          (capability_list
+            (capability
+              (identifier))
+            (capability
+              (identifier)))
+          (type_specifier))
+        (variable))
+      (parameter
+        (function_type_specifier
+          (capability_list)
+          (type_specifier))
+        (variable)))
+    (capability_list
+      (capability
+        (variable)))
+    (type_specifier)
+    (compound_statement)))
 
 ==========================
 Contexts

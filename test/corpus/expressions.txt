@@ -870,11 +870,11 @@ Set<classname<SomeClass>> {
     (collection
       (qualified_identifier
         (identifier))
-            (type_arguments
-              (type_specifier))))
-        (expression_statement
-          (collection
-            (qualified_identifier
+      (type_arguments
+        (type_specifier))))
+  (expression_statement
+    (collection
+      (qualified_identifier
         (identifier)
         (identifier))))
   (expression_statement
@@ -894,30 +894,30 @@ Set<classname<SomeClass>> {
         (identifier))
       (string)
       (string)))
-      (expression_statement
-        (collection
-          (qualified_identifier
-            (identifier))
-          (type_arguments
-            (type_specifier))
-          (string)
-          (string)))
-      (expression_statement
-        (collection
+  (expression_statement
+    (collection
+      (qualified_identifier
+        (identifier))
+      (type_arguments
+        (type_specifier))
+      (string)
+      (string)))
+  (expression_statement
+    (collection
+      (qualified_identifier
+        (identifier))
+      (type_arguments
+        (type_specifier
           (qualified_identifier
             (identifier))
           (type_arguments
             (type_specifier
               (qualified_identifier
-                (identifier))
-              (type_arguments
-                (type_specifier
-                  (qualified_identifier
-                    (identifier))))))
-          (scoped_identifier
-            (qualified_identifier
-              (identifier))
-              (identifier)))))
+                (identifier))))))
+      (scoped_identifier
+        (qualified_identifier
+          (identifier))
+        (identifier)))))
 
 ==========================
 Comments
@@ -1226,36 +1226,36 @@ fizz<int, _>;
 
 ---
 
-  (script
-    (expression_statement
-      (function_pointer
-        (scoped_identifier
+(script
+  (expression_statement
+    (function_pointer
+      (scoped_identifier
+        (qualified_identifier
+          (identifier))
+        (identifier))
+      (type_arguments)))
+  (expression_statement
+    (function_pointer
+      (qualified_identifier
+        (identifier))
+      (type_arguments)))
+  (expression_statement
+    (function_pointer
+      (qualified_identifier
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier))
+      (type_arguments)))
+  (expression_statement
+    (function_pointer
+      (qualified_identifier
+        (identifier))
+      (type_arguments
+        (type_specifier)
+        (type_specifier
           (qualified_identifier
-            (identifier))
-          (identifier))
-        (type_arguments)))
-    (expression_statement
-      (function_pointer
-        (qualified_identifier
-          (identifier))
-        (type_arguments)))
-    (expression_statement
-      (function_pointer
-        (qualified_identifier
-          (identifier)
-          (identifier)
-          (identifier)
-          (identifier))
-        (type_arguments)))
-    (expression_statement
-      (function_pointer
-        (qualified_identifier
-          (identifier))
-        (type_arguments
-          (type_specifier)
-          (type_specifier
-            (qualified_identifier
-              (identifier)))))))
+            (identifier)))))))
 
 ==========================
 Include
@@ -3156,3 +3156,47 @@ function func(): int {
             (identifier))))
       (return_statement
         (variable)))))
+
+==========================
+Collection with type arguments
+==========================
+
+Vector<string> {};
+Set<string> {'foo', 'bar'};
+Set<classname<SomeClass>> {
+  SomeClass::class
+};
+
+---
+
+(script
+  (expression_statement
+    (collection
+      (qualified_identifier
+        (identifier))
+      (type_arguments
+        (type_specifier))))
+  (expression_statement
+    (collection
+      (qualified_identifier
+        (identifier))
+      (type_arguments
+        (type_specifier))
+      (string)
+      (string)))
+  (expression_statement
+    (collection
+      (qualified_identifier
+        (identifier))
+      (type_arguments
+        (type_specifier
+          (qualified_identifier
+            (identifier))
+          (type_arguments
+            (type_specifier
+              (qualified_identifier
+                (identifier))))))
+      (scoped_identifier
+        (qualified_identifier
+          (identifier))
+        (identifier)))))

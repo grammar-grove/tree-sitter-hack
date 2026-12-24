@@ -15,9 +15,6 @@ As foreach
 
 foreach (($array as vec[]) as $item) {}
 
-// Our expectation test for the code below intentionally includes an ERROR.
-foreach ($array as vec[] as $item) {}
-
 ---
 
 (script
@@ -29,15 +26,18 @@ foreach ($array as vec[] as $item) {}
           left: (variable)
           right: (type_specifier))))
     value: (variable)
-    body: (compound_statement))
-  (comment)
-  (foreach_statement
-    collection: (variable)
-    (ERROR
-      (array
-        (array_type)))
-    value: (variable)
     body: (compound_statement)))
+
+==========================
+As foreach without parentheses
+:error
+==========================
+
+foreach ($array as vec[] as $item) {}
+
+---
+
+
 
 ==========================
 Binary foreach

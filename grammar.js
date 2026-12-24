@@ -460,7 +460,7 @@ const rules = {
     ),
 
   _embedded_subscript_expression: $ =>
-    seq($.variable, token.immediate('['), opt($._expression), ']'),
+    seq($.variable, token.immediate(prec(2, '[')), opt($._expression), ']'),
 
   // The external scanner only produces the arrow when a member name follows it, so that
   // `"$x->"` stays a variable followed by text. ~keep

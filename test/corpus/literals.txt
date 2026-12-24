@@ -511,7 +511,7 @@ EOT;
 ---
 
 (script
-  (comment) 
+  (comment)
   (expression_statement
     (heredoc
       (variable))))
@@ -774,3 +774,244 @@ re' \'\\\?"';
     (prefixed_string
       prefix: (identifier)
       (string))))
+
+==========================
+Double quoted embedded brace
+==========================
+
+" x {$var}";
+" #{$var->func("arg")} #";
+" x {$var->prop} #x";
+" # x {$var->prop["key"]}# x";
+" # x {$var->prop["key:"."key: {$var->func("arg")}"]}# x";
+" # x \{$var->prop}# x";
+
+---
+
+(script
+  (expression_statement
+    (string
+      (embedded_braced_expression
+        (variable))))
+  (expression_statement
+    (string
+      (embedded_braced_expression
+        (call_expression
+          function: (selection_expression
+            (variable)
+            (qualified_identifier
+              (identifier)))
+          (arguments
+            (argument
+              (string)))))))
+  (expression_statement
+    (string
+      (embedded_braced_expression
+        (selection_expression
+          (variable)
+          (qualified_identifier
+            (identifier))))))
+  (expression_statement
+    (string
+      (embedded_braced_expression
+        (subscript_expression
+          (selection_expression
+            (variable)
+            (qualified_identifier
+              (identifier)))
+          (string)))))
+  (expression_statement
+    (string
+      (embedded_braced_expression
+        (subscript_expression
+          (selection_expression
+            (variable)
+            (qualified_identifier
+              (identifier)))
+          (binary_expression
+            left: (string)
+            right: (string
+              (embedded_braced_expression
+                (call_expression
+                  function: (selection_expression
+                    (variable)
+                    (qualified_identifier
+                      (identifier)))
+                  (arguments
+                    (argument
+                      (string)))))))))))
+  (expression_statement
+    (string
+      (embedded_expression
+        (selection_expression
+          (variable)
+          (qualified_identifier
+            (identifier)))))))
+
+==========================
+Double quoted embedded exp
+==========================
+
+"$var";
+"";
+"
+$var x $var
+";
+"$var[subscript]";
+"$var->member";
+" x $var";
+"#x$var";
+" # x $var#x";
+
+---
+
+(script
+  (expression_statement
+    (string
+      (embedded_expression
+        (variable))))
+  (expression_statement
+    (string))
+  (expression_statement
+    (string
+      (embedded_expression
+        (variable))
+      (embedded_expression
+        (variable))))
+  (expression_statement
+    (string
+      (embedded_expression
+        (subscript_expression
+          (variable)
+          (qualified_identifier
+            (identifier))))))
+  (expression_statement
+    (string
+      (embedded_expression
+        (selection_expression
+          (variable)
+          (qualified_identifier
+            (identifier))))))
+  (expression_statement
+    (string
+      (embedded_expression
+        (variable))))
+  (expression_statement
+    (string
+      (embedded_expression
+        (variable))))
+  (expression_statement
+    (string
+      (embedded_expression
+        (variable)))))
+
+==========================
+Double quoted escape
+==========================
+
+"\\";
+"\{";
+"";
+"\$notavar";
+"\\\\\$notavar";
+"\\\{$embedexp}";
+
+---
+
+(script
+  (expression_statement
+    (string))
+  (expression_statement
+    (string))
+  (expression_statement
+    (string))
+  (expression_statement
+    (string))
+  (expression_statement
+    (string))
+  (expression_statement
+    (string
+      (embedded_expression
+        (variable)))))
+
+==========================
+Double quoted false comments
+==========================
+
+"#";
+"//";
+"/*";
+"/* text *#//";
+"/**/";
+"// # /**/";
+
+---
+
+(script
+  (expression_statement
+    (string))
+  (expression_statement
+    (string))
+  (expression_statement
+    (string))
+  (expression_statement
+    (string))
+  (expression_statement
+    (string))
+  (expression_statement
+    (string)))
+
+==========================
+Double quoted text that only looks like interpolation
+==========================
+
+"$x-> y";
+"$x->";
+"$x [0]";
+"a $ b { c {$ d";
+
+---
+
+(script
+  (expression_statement
+    (string
+      (embedded_expression
+        (variable))))
+  (expression_statement
+    (string
+      (embedded_expression
+        (variable))))
+  (expression_statement
+    (string
+      (embedded_expression
+        (variable))))
+  (expression_statement
+    (string)))
+
+==========================
+Double quoted string inside a heredoc interpolation
+==========================
+
+$a = <<<X
+{$x["a {$y} $z->w"]} $q
+X;
+
+---
+
+(script
+  (expression_statement
+    (binary_expression
+      left: (variable)
+      right: (heredoc
+        (embedded_braced_expression
+          (subscript_expression
+            (variable)
+            (string
+              (embedded_braced_expression
+                (variable))
+              (embedded_expression
+                (selection_expression
+                  (variable)
+                  (qualified_identifier
+                    (identifier)))))))
+        (variable)))))

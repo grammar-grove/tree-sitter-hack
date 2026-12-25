@@ -31,6 +31,16 @@ mise run format
 Change `grammar.js` and add a case under `test/corpus/` for every fix. Never rewrite published history: downstream
 pins commits by SHA.
 
+## Limits
+
+These parse with errors:
+
+- features HHVM keeps behind an experimental flag: `match` statements, shape splats, shape field punning and shape
+  destructuring, and a union written directly in a parameter type (`(A | B) $x`)
+- a lambda parameter typed through `self` (`(self::TFoo $x) ==> $x`): `self` is read as a value there, and reading it
+  as a type name would change the tree of every other `self` type
+- higher-kinded type parameters, which Hack itself rejects
+
 ## License
 
 [MIT](LICENSE), with the upstream author's copyright retained. The corpus also contains test cases from the HHVM

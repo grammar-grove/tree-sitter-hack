@@ -214,6 +214,12 @@ static bool scan_body(Scanner *scanner, TSLexer *lexer) {
 
   for (;;) {
     if (peek() == '\0') {
+      // An unterminated heredoc takes the rest of the file, so it is scanned only once. ~keep
+      if (lexer->eof(lexer) && did_advance) {
+        stop();
+        set(HEREDOC_BODY);
+        return true;
+      }
       return false;
     }
 

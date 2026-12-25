@@ -80,11 +80,19 @@
         "named": true
       },
       {
+        "type": "nameof_expression",
+        "named": true
+      },
+      {
         "type": "new_expression",
         "named": true
       },
       {
         "type": "null",
+        "named": true
+      },
+      {
+        "type": "package_expression",
         "named": true
       },
       {
@@ -152,6 +160,10 @@
         "named": true
       },
       {
+        "type": "upcast_expression",
+        "named": true
+      },
+      {
         "type": "variable",
         "named": true
       },
@@ -208,6 +220,10 @@
             "named": true
           },
           {
+            "type": "type_refinement",
+            "named": true
+          },
+          {
             "type": "type_specifier",
             "named": true
           }
@@ -239,6 +255,10 @@
           "named": true
         },
         {
+          "type": "trait_use_clause",
+          "named": true
+        },
+        {
           "type": "tuple_type_specifier",
           "named": true
         },
@@ -247,11 +267,19 @@
           "named": true
         },
         {
+          "type": "type_refinement",
+          "named": true
+        },
+        {
           "type": "type_specifier",
           "named": true
         },
         {
           "type": "typed_enumerator",
+          "named": true
+        },
+        {
+          "type": "visibility_modifier",
           "named": true
         }
       ]
@@ -288,6 +316,10 @@
           },
           {
             "type": "type_constant",
+            "named": true
+          },
+          {
+            "type": "type_refinement",
             "named": true
           },
           {
@@ -330,7 +362,15 @@
           "named": true
         },
         {
+          "type": "type_refinement",
+          "named": true
+        },
+        {
           "type": "type_specifier",
+          "named": true
+        },
+        {
+          "type": "visibility_modifier",
           "named": true
         }
       ]
@@ -368,6 +408,10 @@
           },
           {
             "type": "type_constant",
+            "named": true
+          },
+          {
+            "type": "type_refinement",
             "named": true
           },
           {
@@ -500,6 +544,10 @@
             "named": true
           },
           {
+            "type": "type_refinement",
+            "named": true
+          },
+          {
             "type": "type_specifier",
             "named": true
           }
@@ -541,9 +589,13 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "attribute_modifier",
+          "named": true
+        },
         {
           "type": "compound_statement",
           "named": true
@@ -870,6 +922,10 @@
           "named": true
         },
         {
+          "type": "qualified_identifier",
+          "named": true
+        },
+        {
           "type": "scoped_identifier",
           "named": true
         },
@@ -894,6 +950,128 @@
       "types": [
         {
           "type": "capability",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "case_type_declaration",
+    "named": true,
+    "fields": {
+      "as": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": ",",
+            "named": false
+          },
+          {
+            "type": "as",
+            "named": false
+          },
+          {
+            "type": "function_type_specifier",
+            "named": true
+          },
+          {
+            "type": "shape_type_specifier",
+            "named": true
+          },
+          {
+            "type": "tuple_type_specifier",
+            "named": true
+          },
+          {
+            "type": "type_constant",
+            "named": true
+          },
+          {
+            "type": "type_refinement",
+            "named": true
+          },
+          {
+            "type": "type_specifier",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "attribute_modifier",
+          "named": true
+        },
+        {
+          "type": "case_type_variant",
+          "named": true
+        },
+        {
+          "type": "type_parameters",
+          "named": true
+        },
+        {
+          "type": "visibility_modifier",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "case_type_variant",
+    "named": true,
+    "fields": {
+      "type": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "function_type_specifier",
+            "named": true
+          },
+          {
+            "type": "shape_type_specifier",
+            "named": true
+          },
+          {
+            "type": "tuple_type_specifier",
+            "named": true
+          },
+          {
+            "type": "type_constant",
+            "named": true
+          },
+          {
+            "type": "type_refinement",
+            "named": true
+          },
+          {
+            "type": "type_specifier",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "where_clause",
           "named": true
         }
       ]
@@ -986,6 +1164,10 @@
             "named": true
           },
           {
+            "type": "type_refinement",
+            "named": true
+          },
+          {
             "type": "type_specifier",
             "named": true
           }
@@ -1055,6 +1237,10 @@
           "named": true
         },
         {
+          "type": "visibility_modifier",
+          "named": true
+        },
+        {
           "type": "where_clause",
           "named": true
         },
@@ -1109,6 +1295,10 @@
           "named": true
         },
         {
+          "type": "case_type_declaration",
+          "named": true
+        },
+        {
           "type": "class_declaration",
           "named": true
         },
@@ -1122,6 +1312,10 @@
         },
         {
           "type": "const_declaration",
+          "named": true
+        },
+        {
+          "type": "context_alias_declaration",
           "named": true
         },
         {
@@ -1174,6 +1368,14 @@
         },
         {
           "type": "module_attribute",
+          "named": true
+        },
+        {
+          "type": "module_declaration",
+          "named": true
+        },
+        {
+          "type": "module_membership_declaration",
           "named": true
         },
         {
@@ -1259,6 +1461,10 @@
             "named": true
           },
           {
+            "type": "type_refinement",
+            "named": true
+          },
+          {
             "type": "type_specifier",
             "named": true
           }
@@ -1274,11 +1480,19 @@
           "named": true
         },
         {
+          "type": "attribute_modifier",
+          "named": true
+        },
+        {
           "type": "const_declarator",
           "named": true
         },
         {
           "type": "final_modifier",
+          "named": true
+        },
+        {
+          "type": "readonly_modifier",
           "named": true
         },
         {
@@ -1323,7 +1537,7 @@
     }
   },
   {
-    "type": "context_const_declaration",
+    "type": "context_alias_declaration",
     "named": true,
     "fields": {
       "as": {
@@ -1384,7 +1598,95 @@
       "required": false,
       "types": [
         {
+          "type": "attribute_modifier",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "context_const_declaration",
+    "named": true,
+    "fields": {
+      "as": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "as",
+            "named": false
+          },
+          {
+            "type": "capability_list",
+            "named": true
+          }
+        ]
+      },
+      "context": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "=",
+            "named": false
+          },
+          {
+            "type": "capability_list",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "super": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "capability_list",
+            "named": true
+          },
+          {
+            "type": "super",
+            "named": false
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
           "type": "abstract_modifier",
+          "named": true
+        },
+        {
+          "type": "attribute_modifier",
+          "named": true
+        },
+        {
+          "type": "final_modifier",
+          "named": true
+        },
+        {
+          "type": "readonly_modifier",
+          "named": true
+        },
+        {
+          "type": "static_modifier",
+          "named": true
+        },
+        {
+          "type": "visibility_modifier",
           "named": true
         }
       ]
@@ -1426,6 +1728,10 @@
             "named": true
           },
           {
+            "type": "case_type_declaration",
+            "named": true
+          },
+          {
             "type": "class_declaration",
             "named": true
           },
@@ -1439,6 +1745,10 @@
           },
           {
             "type": "const_declaration",
+            "named": true
+          },
+          {
+            "type": "context_alias_declaration",
             "named": true
           },
           {
@@ -1491,6 +1801,14 @@
           },
           {
             "type": "module_attribute",
+            "named": true
+          },
+          {
+            "type": "module_declaration",
+            "named": true
+          },
+          {
+            "type": "module_membership_declaration",
             "named": true
           },
           {
@@ -1667,6 +1985,10 @@
             "named": true
           },
           {
+            "type": "type_refinement",
+            "named": true
+          },
+          {
             "type": "type_specifier",
             "named": true
           }
@@ -1686,7 +2008,15 @@
           "named": true
         },
         {
+          "type": "trait_use_clause",
+          "named": true
+        },
+        {
           "type": "typed_enumerator",
+          "named": true
+        },
+        {
+          "type": "visibility_modifier",
           "named": true
         }
       ]
@@ -1747,6 +2077,10 @@
             "named": true
           },
           {
+            "type": "type_refinement",
+            "named": true
+          },
+          {
             "type": "type_specifier",
             "named": true
           }
@@ -1783,6 +2117,10 @@
             "named": true
           },
           {
+            "type": "type_refinement",
+            "named": true
+          },
+          {
             "type": "type_specifier",
             "named": true
           }
@@ -1799,6 +2137,14 @@
         },
         {
           "type": "enumerator",
+          "named": true
+        },
+        {
+          "type": "trait_use_clause",
+          "named": true
+        },
+        {
+          "type": "visibility_modifier",
           "named": true
         }
       ]
@@ -1879,6 +2225,10 @@
           "named": true
         },
         {
+          "type": "type_refinement",
+          "named": true
+        },
+        {
           "type": "type_specifier",
           "named": true
         }
@@ -1938,6 +2288,10 @@
           "named": true
         },
         {
+          "type": "type_refinement",
+          "named": true
+        },
+        {
           "type": "type_specifier",
           "named": true
         }
@@ -1981,6 +2335,10 @@
             "named": true
           },
           {
+            "type": "case_type_declaration",
+            "named": true
+          },
+          {
             "type": "class_declaration",
             "named": true
           },
@@ -1994,6 +2352,10 @@
           },
           {
             "type": "const_declaration",
+            "named": true
+          },
+          {
+            "type": "context_alias_declaration",
             "named": true
           },
           {
@@ -2046,6 +2408,14 @@
           },
           {
             "type": "module_attribute",
+            "named": true
+          },
+          {
+            "type": "module_declaration",
+            "named": true
+          },
+          {
+            "type": "module_membership_declaration",
             "named": true
           },
           {
@@ -2123,6 +2493,10 @@
             "named": true
           },
           {
+            "type": "case_type_declaration",
+            "named": true
+          },
+          {
             "type": "class_declaration",
             "named": true
           },
@@ -2136,6 +2510,10 @@
           },
           {
             "type": "const_declaration",
+            "named": true
+          },
+          {
+            "type": "context_alias_declaration",
             "named": true
           },
           {
@@ -2188,6 +2566,14 @@
           },
           {
             "type": "module_attribute",
+            "named": true
+          },
+          {
+            "type": "module_declaration",
+            "named": true
+          },
+          {
+            "type": "module_membership_declaration",
             "named": true
           },
           {
@@ -2411,6 +2797,10 @@
             "named": true
           },
           {
+            "type": "type_refinement",
+            "named": true
+          },
+          {
             "type": "type_specifier",
             "named": true
           }
@@ -2438,7 +2828,15 @@
           "named": true
         },
         {
+          "type": "readonly_modifier",
+          "named": true
+        },
+        {
           "type": "type_parameters",
+          "named": true
+        },
+        {
+          "type": "visibility_modifier",
           "named": true
         },
         {
@@ -2496,6 +2894,10 @@
             "named": true
           },
           {
+            "type": "type_refinement",
+            "named": true
+          },
+          {
             "type": "type_specifier",
             "named": true
           }
@@ -2523,7 +2925,19 @@
           "named": true
         },
         {
+          "type": "named_modifier",
+          "named": true
+        },
+        {
           "type": "nullable_modifier",
+          "named": true
+        },
+        {
+          "type": "optional_parameter_modifier",
+          "named": true
+        },
+        {
+          "type": "readonly_modifier",
           "named": true
         },
         {
@@ -2543,7 +2957,15 @@
           "named": true
         },
         {
+          "type": "type_refinement",
+          "named": true
+        },
+        {
           "type": "type_specifier",
+          "named": true
+        },
+        {
+          "type": "variable",
           "named": true
         },
         {
@@ -2593,6 +3015,10 @@
             "named": true
           },
           {
+            "type": "case_type_declaration",
+            "named": true
+          },
+          {
             "type": "class_declaration",
             "named": true
           },
@@ -2606,6 +3032,10 @@
           },
           {
             "type": "const_declaration",
+            "named": true
+          },
+          {
+            "type": "context_alias_declaration",
             "named": true
           },
           {
@@ -2658,6 +3088,14 @@
           },
           {
             "type": "module_attribute",
+            "named": true
+          },
+          {
+            "type": "module_declaration",
+            "named": true
+          },
+          {
+            "type": "module_membership_declaration",
             "named": true
           },
           {
@@ -2729,6 +3167,10 @@
             "named": true
           },
           {
+            "type": "case_type_declaration",
+            "named": true
+          },
+          {
             "type": "class_declaration",
             "named": true
           },
@@ -2742,6 +3184,10 @@
           },
           {
             "type": "const_declaration",
+            "named": true
+          },
+          {
+            "type": "context_alias_declaration",
             "named": true
           },
           {
@@ -2798,6 +3244,14 @@
           },
           {
             "type": "module_attribute",
+            "named": true
+          },
+          {
+            "type": "module_declaration",
+            "named": true
+          },
+          {
+            "type": "module_membership_declaration",
             "named": true
           },
           {
@@ -2869,6 +3323,10 @@
           "named": true
         },
         {
+          "type": "type_refinement",
+          "named": true
+        },
+        {
           "type": "type_specifier",
           "named": true
         }
@@ -2932,6 +3390,10 @@
           "named": true
         },
         {
+          "type": "visibility_modifier",
+          "named": true
+        },
+        {
           "type": "where_clause",
           "named": true
         }
@@ -2970,6 +3432,10 @@
           },
           {
             "type": "type_constant",
+            "named": true
+          },
+          {
+            "type": "type_refinement",
             "named": true
           },
           {
@@ -3016,6 +3482,10 @@
           },
           {
             "type": "type_constant",
+            "named": true
+          },
+          {
+            "type": "type_refinement",
             "named": true
           },
           {
@@ -3088,11 +3558,19 @@
           "named": true
         },
         {
+          "type": "require_class_clause",
+          "named": true
+        },
+        {
           "type": "require_extends_clause",
           "named": true
         },
         {
           "type": "require_implements_clause",
+          "named": true
+        },
+        {
+          "type": "require_this_as_clause",
           "named": true
         },
         {
@@ -3163,6 +3641,10 @@
             "named": true
           },
           {
+            "type": "type_refinement",
+            "named": true
+          },
+          {
             "type": "type_specifier",
             "named": true
           }
@@ -3195,6 +3677,10 @@
         },
         {
           "type": "parameters",
+          "named": true
+        },
+        {
+          "type": "readonly_modifier",
           "named": true
         },
         {
@@ -3234,6 +3720,90 @@
         },
         {
           "type": "qualified_identifier",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "module_declaration",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "module_name",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "attribute_modifier",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "module_membership_declaration",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "module_name",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "module_name",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "identifier",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "nameof_expression",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "qualified_identifier",
+          "named": true
+        },
+        {
+          "type": "scope_identifier",
+          "named": true
+        },
+        {
+          "type": "xhp_class_identifier",
+          "named": true
+        },
+        {
+          "type": "xhp_identifier",
           "named": true
         }
       ]
@@ -3338,6 +3908,22 @@
     "fields": {}
   },
   {
+    "type": "package_expression",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "parameter",
     "named": true,
     "fields": {
@@ -3382,6 +3968,10 @@
             "named": true
           },
           {
+            "type": "type_refinement",
+            "named": true
+          },
+          {
             "type": "type_specifier",
             "named": true
           }
@@ -3398,6 +3988,18 @@
         },
         {
           "type": "inout_modifier",
+          "named": true
+        },
+        {
+          "type": "named_modifier",
+          "named": true
+        },
+        {
+          "type": "optional_parameter_modifier",
+          "named": true
+        },
+        {
+          "type": "readonly_modifier",
           "named": true
         },
         {
@@ -3523,6 +4125,10 @@
             "named": false
           },
           {
+            "type": "readonly",
+            "named": false
+          },
+          {
             "type": "~",
             "named": false
           }
@@ -3581,6 +4187,10 @@
             "named": true
           },
           {
+            "type": "type_refinement",
+            "named": true
+          },
+          {
             "type": "type_specifier",
             "named": true
           }
@@ -3605,6 +4215,10 @@
         },
         {
           "type": "property_declarator",
+          "named": true
+        },
+        {
+          "type": "readonly_modifier",
           "named": true
         },
         {
@@ -3654,10 +4268,50 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "identifier",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "readonly_modifier",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "require_class_clause",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "function_type_specifier",
+          "named": true
+        },
+        {
+          "type": "shape_type_specifier",
+          "named": true
+        },
+        {
+          "type": "tuple_type_specifier",
+          "named": true
+        },
+        {
+          "type": "type_constant",
+          "named": true
+        },
+        {
+          "type": "type_refinement",
+          "named": true
+        },
+        {
+          "type": "type_specifier",
           "named": true
         }
       ]
@@ -3703,6 +4357,10 @@
           "named": true
         },
         {
+          "type": "type_refinement",
+          "named": true
+        },
+        {
           "type": "type_specifier",
           "named": true
         }
@@ -3731,6 +4389,45 @@
         },
         {
           "type": "type_constant",
+          "named": true
+        },
+        {
+          "type": "type_refinement",
+          "named": true
+        },
+        {
+          "type": "type_specifier",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "require_this_as_clause",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "function_type_specifier",
+          "named": true
+        },
+        {
+          "type": "shape_type_specifier",
+          "named": true
+        },
+        {
+          "type": "tuple_type_specifier",
+          "named": true
+        },
+        {
+          "type": "type_constant",
+          "named": true
+        },
+        {
+          "type": "type_refinement",
           "named": true
         },
         {
@@ -3821,6 +4518,10 @@
           "named": true
         },
         {
+          "type": "case_type_declaration",
+          "named": true
+        },
+        {
           "type": "class_declaration",
           "named": true
         },
@@ -3834,6 +4535,10 @@
         },
         {
           "type": "const_declaration",
+          "named": true
+        },
+        {
+          "type": "context_alias_declaration",
           "named": true
         },
         {
@@ -3889,11 +4594,23 @@
           "named": true
         },
         {
+          "type": "module_declaration",
+          "named": true
+        },
+        {
+          "type": "module_membership_declaration",
+          "named": true
+        },
+        {
           "type": "namespace_declaration",
           "named": true
         },
         {
           "type": "return_statement",
+          "named": true
+        },
+        {
+          "type": "shebang",
           "named": true
         },
         {
@@ -4045,6 +4762,10 @@
           "named": true
         },
         {
+          "type": "function_type_specifier",
+          "named": true
+        },
+        {
           "type": "like_modifier",
           "named": true
         },
@@ -4057,7 +4778,27 @@
           "named": true
         },
         {
+          "type": "shape_type_specifier",
+          "named": true
+        },
+        {
           "type": "soft_modifier",
+          "named": true
+        },
+        {
+          "type": "tuple_type_specifier",
+          "named": true
+        },
+        {
+          "type": "type_constant",
+          "named": true
+        },
+        {
+          "type": "type_refinement",
+          "named": true
+        },
+        {
+          "type": "type_specifier",
           "named": true
         }
       ]
@@ -4134,6 +4875,10 @@
           "named": true
         },
         {
+          "type": "case_type_declaration",
+          "named": true
+        },
+        {
           "type": "class_declaration",
           "named": true
         },
@@ -4147,6 +4892,10 @@
         },
         {
           "type": "const_declaration",
+          "named": true
+        },
+        {
+          "type": "context_alias_declaration",
           "named": true
         },
         {
@@ -4199,6 +4948,14 @@
         },
         {
           "type": "module_attribute",
+          "named": true
+        },
+        {
+          "type": "module_declaration",
+          "named": true
+        },
+        {
+          "type": "module_membership_declaration",
           "named": true
         },
         {
@@ -4265,6 +5022,10 @@
           "named": true
         },
         {
+          "type": "case_type_declaration",
+          "named": true
+        },
+        {
           "type": "class_declaration",
           "named": true
         },
@@ -4278,6 +5039,10 @@
         },
         {
           "type": "const_declaration",
+          "named": true
+        },
+        {
+          "type": "context_alias_declaration",
           "named": true
         },
         {
@@ -4330,6 +5095,14 @@
         },
         {
           "type": "module_attribute",
+          "named": true
+        },
+        {
+          "type": "module_declaration",
+          "named": true
+        },
+        {
+          "type": "module_membership_declaration",
           "named": true
         },
         {
@@ -4517,6 +5290,10 @@
           "named": true
         },
         {
+          "type": "visibility_modifier",
+          "named": true
+        },
+        {
           "type": "where_clause",
           "named": true
         }
@@ -4572,6 +5349,10 @@
         },
         {
           "type": "type_constant",
+          "named": true
+        },
+        {
+          "type": "type_refinement",
           "named": true
         },
         {
@@ -4668,7 +5449,15 @@
           "named": true
         },
         {
+          "type": "type_refinement",
+          "named": true
+        },
+        {
           "type": "type_specifier",
+          "named": true
+        },
+        {
+          "type": "variadic_modifier",
           "named": true
         }
       ]
@@ -4687,6 +5476,10 @@
           "named": true
         },
         {
+          "type": "reify_modifier",
+          "named": true
+        },
+        {
           "type": "shape_type_specifier",
           "named": true
         },
@@ -4696,6 +5489,10 @@
         },
         {
           "type": "type_constant",
+          "named": true
+        },
+        {
+          "type": "type_refinement",
           "named": true
         },
         {
@@ -4734,6 +5531,10 @@
             "named": true
           },
           {
+            "type": "type_refinement",
+            "named": true
+          },
+          {
             "type": "type_specifier",
             "named": true
           }
@@ -4745,6 +5546,40 @@
         "types": [
           {
             "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "super": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "function_type_specifier",
+            "named": true
+          },
+          {
+            "type": "shape_type_specifier",
+            "named": true
+          },
+          {
+            "type": "super",
+            "named": false
+          },
+          {
+            "type": "tuple_type_specifier",
+            "named": true
+          },
+          {
+            "type": "type_constant",
+            "named": true
+          },
+          {
+            "type": "type_refinement",
+            "named": true
+          },
+          {
+            "type": "type_specifier",
             "named": true
           }
         ]
@@ -4774,6 +5609,10 @@
             "named": true
           },
           {
+            "type": "type_refinement",
+            "named": true
+          },
+          {
             "type": "type_specifier",
             "named": true
           }
@@ -4794,6 +5633,10 @@
         },
         {
           "type": "final_modifier",
+          "named": true
+        },
+        {
+          "type": "readonly_modifier",
           "named": true
         },
         {
@@ -4885,6 +5728,10 @@
             "named": true
           },
           {
+            "type": "type_refinement",
+            "named": true
+          },
+          {
             "type": "type_specifier",
             "named": true
           }
@@ -4937,6 +5784,172 @@
           "named": true
         }
       ]
+    }
+  },
+  {
+    "type": "type_refinement",
+    "named": true,
+    "fields": {
+      "type": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "type_specifier",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "type_refinement_member",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "type_refinement_member",
+    "named": true,
+    "fields": {
+      "as": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "as",
+            "named": false
+          },
+          {
+            "type": "capability_list",
+            "named": true
+          },
+          {
+            "type": "function_type_specifier",
+            "named": true
+          },
+          {
+            "type": "shape_type_specifier",
+            "named": true
+          },
+          {
+            "type": "tuple_type_specifier",
+            "named": true
+          },
+          {
+            "type": "type_constant",
+            "named": true
+          },
+          {
+            "type": "type_refinement",
+            "named": true
+          },
+          {
+            "type": "type_specifier",
+            "named": true
+          }
+        ]
+      },
+      "context": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "=",
+            "named": false
+          },
+          {
+            "type": "capability_list",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "super": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "capability_list",
+            "named": true
+          },
+          {
+            "type": "function_type_specifier",
+            "named": true
+          },
+          {
+            "type": "shape_type_specifier",
+            "named": true
+          },
+          {
+            "type": "super",
+            "named": false
+          },
+          {
+            "type": "tuple_type_specifier",
+            "named": true
+          },
+          {
+            "type": "type_constant",
+            "named": true
+          },
+          {
+            "type": "type_refinement",
+            "named": true
+          },
+          {
+            "type": "type_specifier",
+            "named": true
+          }
+        ]
+      },
+      "type": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "=",
+            "named": false
+          },
+          {
+            "type": "function_type_specifier",
+            "named": true
+          },
+          {
+            "type": "shape_type_specifier",
+            "named": true
+          },
+          {
+            "type": "tuple_type_specifier",
+            "named": true
+          },
+          {
+            "type": "type_constant",
+            "named": true
+          },
+          {
+            "type": "type_refinement",
+            "named": true
+          },
+          {
+            "type": "type_specifier",
+            "named": true
+          }
+        ]
+      }
     }
   },
   {
@@ -5011,6 +6024,10 @@
           "named": true
         },
         {
+          "type": "type_refinement",
+          "named": true
+        },
+        {
           "type": "type_specifier",
           "named": true
         }
@@ -5074,6 +6091,52 @@
           "named": true
         }
       ]
+    }
+  },
+  {
+    "type": "upcast_expression",
+    "named": true,
+    "fields": {
+      "left": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "_expression",
+            "named": true
+          }
+        ]
+      },
+      "right": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "function_type_specifier",
+            "named": true
+          },
+          {
+            "type": "shape_type_specifier",
+            "named": true
+          },
+          {
+            "type": "tuple_type_specifier",
+            "named": true
+          },
+          {
+            "type": "type_constant",
+            "named": true
+          },
+          {
+            "type": "type_refinement",
+            "named": true
+          },
+          {
+            "type": "type_specifier",
+            "named": true
+          }
+        ]
+      }
     }
   },
   {
@@ -5219,6 +6282,10 @@
             "named": true
           },
           {
+            "type": "type_refinement",
+            "named": true
+          },
+          {
             "type": "type_specifier",
             "named": true
           }
@@ -5263,6 +6330,10 @@
             "named": true
           },
           {
+            "type": "type_refinement",
+            "named": true
+          },
+          {
             "type": "type_specifier",
             "named": true
           }
@@ -5291,6 +6362,10 @@
             "named": true
           },
           {
+            "type": "case_type_declaration",
+            "named": true
+          },
+          {
             "type": "class_declaration",
             "named": true
           },
@@ -5304,6 +6379,10 @@
           },
           {
             "type": "const_declaration",
+            "named": true
+          },
+          {
+            "type": "context_alias_declaration",
             "named": true
           },
           {
@@ -5356,6 +6435,14 @@
           },
           {
             "type": "module_attribute",
+            "named": true
+          },
+          {
+            "type": "module_declaration",
+            "named": true
+          },
+          {
+            "type": "module_membership_declaration",
             "named": true
           },
           {
@@ -5546,6 +6633,10 @@
           },
           {
             "type": "type_constant",
+            "named": true
+          },
+          {
+            "type": "type_refinement",
             "named": true
           },
           {
@@ -6223,7 +7314,23 @@
     "named": false
   },
   {
+    "type": "match",
+    "named": false
+  },
+  {
     "type": "mixed",
+    "named": false
+  },
+  {
+    "type": "module",
+    "named": false
+  },
+  {
+    "type": "named_modifier",
+    "named": true
+  },
+  {
+    "type": "nameof",
     "named": false
   },
   {
@@ -6232,6 +7339,10 @@
   },
   {
     "type": "new",
+    "named": false
+  },
+  {
+    "type": "newctx",
     "named": false
   },
   {
@@ -6271,6 +7382,14 @@
     "named": true
   },
   {
+    "type": "optional_parameter_modifier",
+    "named": true
+  },
+  {
+    "type": "package",
+    "named": false
+  },
+  {
     "type": "parent",
     "named": false
   },
@@ -6292,6 +7411,10 @@
   },
   {
     "type": "public",
+    "named": false
+  },
+  {
+    "type": "readonly",
     "named": false
   },
   {
@@ -6323,6 +7446,10 @@
     "named": false
   },
   {
+    "type": "shebang",
+    "named": true
+  },
+  {
     "type": "soft_modifier",
     "named": true
   },
@@ -6340,6 +7467,10 @@
   },
   {
     "type": "switch",
+    "named": false
+  },
+  {
+    "type": "this",
     "named": false
   },
   {
@@ -6368,6 +7499,10 @@
   },
   {
     "type": "unset",
+    "named": false
+  },
+  {
+    "type": "upcast",
     "named": false
   },
   {
@@ -6400,6 +7535,10 @@
   },
   {
     "type": "while",
+    "named": false
+  },
+  {
+    "type": "with",
     "named": false
   },
   {

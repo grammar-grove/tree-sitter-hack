@@ -39,10 +39,14 @@
     }),
   );
 
+const base_prec = prec;
+
 const identifier = /[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*/;
 
 const rules = {
-  script: ($) => seq(opt(/<\?[hH][hH]/), rep($._statement)),
+  script: ($) => seq(opt($.shebang), opt(/<\?[hH][hH]/), rep($._statement)),
+
+  shebang: ($) => token(/#!.*/),
 
   identifier: ($) => identifier,
 
@@ -67,6 +71,17 @@ const rules = {
       "require_once",
       $._primitive_type,
       $._collection_type,
+      // Only reserved where a statement or expression can start, so also member names.
+      "case",
+      "list",
+      "match",
+      "module",
+      "nameof",
+      "package",
+      "readonly",
+      "upcast",
+      "use",
+      "yield",
     ),
 
   qualified_identifier: ($) =>
@@ -123,6 +138,7 @@ const rules = {
       $.try_statement,
       $.concurrent_statement,
       $.using_statement,
+      $.module_membership_declaration,
     ),
 
   _declaration: ($) =>
@@ -137,7 +153,18 @@ const rules = {
       $.enum_class_declaration,
       $.namespace_declaration,
       $.const_declaration,
+      $.case_type_declaration,
+      $.context_alias_declaration,
+      $.module_declaration,
     ),
+
+  // Modules
+
+  module_name: ($) => seq($.identifier, rep(seq(".", $.identifier))),
+
+  module_membership_declaration: ($) => seq("module", field("name", $.module_name), ";"),
+
+  module_declaration: ($) => seq(opt($.attribute_modifier), "new", "module", field("name", $.module_name), "{", "}"),
 
   module_attribute: ($) => seq("<<", $.identifier, ":", com($.qualified_identifier, opt($.arguments), ","), ">>"),
 
@@ -193,6 +220,9 @@ const rules = {
       $.xhp_expression,
       $.function_pointer,
       $.enum_class_label,
+      $.nameof_expression,
+      $.package_expression,
+      $.upcast_expression,
     ),
 
   // Statements
@@ -257,9 +287,9 @@ const rules = {
       seq("{", rep(choice($.switch_case, $.switch_default)), "}"),
     ),
 
-  switch_case: ($) => seq("case", field("value", $._expression), ":", rep($._statement)),
+  switch_case: ($) => seq("case", field("value", $._expression), choice(":", ";"), rep($._statement)),
 
-  switch_default: ($) => seq("default", ":", rep($._statement)),
+  switch_default: ($) => seq("default", choice(":", ";"), rep($._statement)),
 
   foreach_statement: ($) =>
     seq(
@@ -405,6 +435,33 @@ const rules = {
       $.shape_type_specifier,
       $.function_type_specifier,
       $.tuple_type_specifier,
+      $.type_refinement,
+    ),
+
+  // `I with { type T as int; ctx C = []; }`
+  type_refinement: ($) =>
+    seq(
+      field("type", $.type_specifier),
+      "with",
+      "{",
+      opt(seq($.type_refinement_member, rep(seq(";", $.type_refinement_member)), opt(";"))),
+      "}",
+    ),
+
+  type_refinement_member: ($) =>
+    choice(
+      seq(
+        "type",
+        field("name", $.identifier),
+        rep(choice(field("as", seq("as", $._type)), field("super", seq("super", $._type)))),
+        field("type", opt(seq("=", $._type))),
+      ),
+      seq(
+        "ctx",
+        field("name", $.identifier),
+        rep(choice(field("super", seq("super", $.capability_list)), field("as", seq("as", $.capability_list)))),
+        field("context", opt(seq("=", $.capability_list))),
+      ),
     ),
 
   type_specifier: ($) =>
@@ -417,7 +474,7 @@ const rules = {
   _type_modifier: ($) =>
     choice(alias("@", $.soft_modifier), alias("?", $.nullable_modifier), alias("~", $.like_modifier)),
 
-  tuple_type_specifier: ($) => seq(rep($._type_modifier), "(", com($._type, ","), ")"),
+  tuple_type_specifier: ($) => seq(rep($._type_modifier), "(", com($._type, opt($.variadic_modifier), ","), ")"),
 
   function_type_specifier: ($) =>
     seq(
@@ -426,10 +483,19 @@ const rules = {
       "function",
       /\s*/,
       "(",
-      opt(com(opt($.inout_modifier), $._type, opt($.variadic_modifier), ",")),
+      opt(
+        com(
+          rep(choice($.optional_parameter_modifier, $.named_modifier, $.inout_modifier, $.readonly_modifier)),
+          $._type,
+          opt($.variadic_modifier),
+          opt($.variable),
+          ",",
+        ),
+      ),
       ")",
       opt($.capability_list),
       ":",
+      opt($.readonly_modifier),
       field("return_type", $._type),
       ")",
     ),
@@ -439,7 +505,9 @@ const rules = {
       rep($._type_modifier),
       "shape",
       "(",
-      opt(com(choice($.field_specifier, alias("...", $.open_modifier)), ",")),
+      opt(
+        com(choice($.field_specifier, alias("...", $.open_modifier), seq($._type, alias("...", $.open_modifier))), ","),
+      ),
       ")",
     ),
 
@@ -470,7 +538,7 @@ const rules = {
       "resource",
     ),
 
-  type_arguments: ($) => seq("<", opt(com($._type, ",")), ">"),
+  type_arguments: ($) => seq("<", opt(com(opt(alias("reify", $.reify_modifier)), $._type, ",")), ">"),
 
   type_parameters: ($) => seq("<", com($.type_parameter, ","), ">"),
 
@@ -527,6 +595,12 @@ const rules = {
     ),
 
   // Expressions
+
+  nameof_expression: ($) => seq("nameof", choice($.qualified_identifier, $.scope_identifier, $._xhp_identifier)),
+
+  package_expression: ($) => seq("package", field("name", $.identifier)),
+
+  upcast_expression: ($) => prec.as(seq(field("left", $._expression), "upcast", field("right", $._type))),
 
   include_expression: ($) => prec.include(seq(choice("include", "include_once"), $._expression)),
 
@@ -600,6 +674,8 @@ const rules = {
         ["print", prec.print],
         ["clone", prec.clone],
         ["await", prec.await],
+        // No associativity: `readonly $x` stays ambiguous with a lambda parameter until `==>`.
+        ["readonly", (rule) => base_prec(19, rule)],
         ["@", prec.error],
       ].map(([operator, prec]) => prec(seq(field("operator", operator), field("operand", $._expression)))),
     ),
@@ -611,7 +687,7 @@ const rules = {
   as_expression: ($) =>
     prec.as(seq(field("left", $._expression), choice(token(prec.dynamic(-1, "as")), "?as"), field("right", $._type))),
 
-  awaitable_expression: ($) => seq("async", $.compound_statement),
+  awaitable_expression: ($) => seq(opt($.attribute_modifier), "async", $.compound_statement),
 
   yield_expression: ($) => prec.right(seq("yield", choice($._expression, $.element_initializer))),
 
@@ -671,6 +747,7 @@ const rules = {
   alias_declaration: ($) =>
     seq(
       opt($.attribute_modifier),
+      opt($.visibility_modifier),
       choice("type", "newtype"),
       $.identifier,
       opt($.type_parameters),
@@ -680,8 +757,41 @@ const rules = {
       ";",
     ),
 
+  case_type_declaration: ($) =>
+    seq(
+      opt($.attribute_modifier),
+      opt($.visibility_modifier),
+      "case",
+      "type",
+      field("name", $.identifier),
+      opt($.type_parameters),
+      field("as", opt(seq("as", com($._type)))),
+      "=",
+      opt("|"),
+      $.case_type_variant,
+      rep(seq("|", $.case_type_variant)),
+      ";",
+    ),
+
+  case_type_variant: ($) => seq(field("type", $._type), opt($.where_clause)),
+
+  context_alias_declaration: ($) =>
+    seq(
+      opt($.attribute_modifier),
+      "newctx",
+      field("name", $.identifier),
+      rep(choice(field("super", seq("super", $.capability_list)), field("as", seq("as", $.capability_list)))),
+      field("context", opt(seq("=", $.capability_list))),
+      ";",
+    ),
+
   function_declaration: ($) =>
-    seq(opt($.attribute_modifier), $._function_declaration_header, choice(field("body", $.compound_statement), ";")),
+    seq(
+      opt($.attribute_modifier),
+      opt($.visibility_modifier),
+      $._function_declaration_header,
+      choice(field("body", $.compound_statement), ";"),
+    ),
 
   _function_declaration_header: ($) =>
     seq(
@@ -691,13 +801,21 @@ const rules = {
       opt($.type_parameters),
       $.parameters,
       opt($.capability_list),
-      opt(seq(":", opt($.attribute_modifier), field("return_type", $._type))),
+      opt(seq(":", opt($.attribute_modifier), opt($.readonly_modifier), field("return_type", $._type))),
       opt($.where_clause),
     ),
 
   capability_list: ($) => seq("[", opt(com($.capability)), "]"),
 
-  capability: ($) => choice(seq($.identifier, opt($.type_parameters)), $.scoped_identifier, seq("ctx", $.variable)),
+  capability: ($) =>
+    choice(
+      seq($.identifier, opt($.type_parameters)),
+      $.scoped_identifier,
+      seq("ctx", $.variable),
+      alias($._namespaced_capability, $.qualified_identifier),
+    ),
+
+  _namespaced_capability: ($) => token(/\\?[a-zA-Z_]\w*(\\[a-zA-Z_]\w*)+|\\[a-zA-Z_]\w*/),
 
   parameters: ($) => prec.paren(seq("(", opt(choice($.variadic_modifier, com($.parameter, ","))), ")")),
 
@@ -705,7 +823,8 @@ const rules = {
     seq(
       opt($.attribute_modifier),
       opt($.visibility_modifier),
-      opt($.inout_modifier),
+      rep(choice($.optional_parameter_modifier, $.named_modifier, $.inout_modifier, $.readonly_modifier)),
+      opt($.variadic_modifier),
       field("type", opt($._type)),
       opt($.variadic_modifier),
       field("name", $.variable),
@@ -715,6 +834,7 @@ const rules = {
   trait_declaration: ($) =>
     seq(
       opt($.attribute_modifier),
+      opt($.visibility_modifier),
       "trait",
       field("name", $.identifier),
       opt($.type_parameters),
@@ -726,6 +846,7 @@ const rules = {
   interface_declaration: ($) =>
     seq(
       opt($.attribute_modifier),
+      opt($.visibility_modifier),
       "interface",
       field("name", $.identifier),
       opt($.type_parameters),
@@ -737,6 +858,7 @@ const rules = {
   class_declaration: ($) =>
     seq(
       opt($.attribute_modifier),
+      opt($.visibility_modifier),
       opt($._class_modifier),
       opt($._class_modifier),
       opt($.xhp_modifier),
@@ -762,6 +884,8 @@ const rules = {
           $.trait_use_clause,
           $.require_implements_clause,
           $.require_extends_clause,
+          $.require_class_clause,
+          $.require_this_as_clause,
           $.xhp_attribute_declaration,
           $.xhp_children_declaration,
           $.xhp_category_declaration,
@@ -794,6 +918,12 @@ const rules = {
 
   require_implements_clause: ($) => seq("require", "implements", com($._type), ";"),
 
+  require_class_clause: ($) => seq("require", "class", com($._type), ";"),
+
+  require_this_as_clause: ($) => seq("require", "this", "as", $._type, ";"),
+
+  _enum_use_clause: ($) => seq("use", com($._type), ";"),
+
   method_declaration: ($) =>
     seq(
       opt($.attribute_modifier),
@@ -804,6 +934,7 @@ const rules = {
 
   _class_const_declaration: ($) =>
     seq(
+      opt($.attribute_modifier),
       rep($._member_modifier),
       "const",
       field("type", opt($._type)),
@@ -830,19 +961,19 @@ const rules = {
       "type",
       field("name", $.identifier),
       opt($.type_parameters),
-      field("as", opt(seq("as", $._type))),
+      rep(choice(field("as", seq("as", $._type)), field("super", seq("super", $._type)))),
       field("type", opt(seq("=", $._type))),
       ";",
     ),
 
   context_const_declaration: ($) =>
     seq(
-      opt($.abstract_modifier),
+      opt($.attribute_modifier),
+      rep($._member_modifier),
       "const",
       "ctx",
       field("name", $.identifier),
-      field("super", opt(seq("super", $.capability_list))),
-      field("as", opt(seq("as", $.capability_list))),
+      rep(choice(field("super", seq("super", $.capability_list)), field("as", seq("as", $.capability_list)))),
       field("context", opt(seq("=", $.capability_list))),
       ";",
     ),
@@ -850,7 +981,11 @@ const rules = {
   const_declaration: ($) => seq("const", field("type", opt($._type)), com($.const_declarator), ";"),
 
   const_declarator: ($) =>
-    seq(field("name", choice($.identifier, alias($._keyword, $.identifier))), field("value", seq("=", $._expression))),
+    seq(
+      field("name", choice($.identifier, alias($._keyword, $.identifier))),
+      // A declaration file may leave the value out.
+      field("value", opt(seq("=", $._expression))),
+    ),
 
   property_declaration: ($) =>
     seq(
@@ -866,13 +1001,14 @@ const rules = {
   enum_declaration: ($) =>
     seq(
       opt($.attribute_modifier),
+      opt($.visibility_modifier),
       "enum",
       field("name", $.identifier),
       ":",
       field("type", $._type),
       field("as", opt(seq("as", $._type))),
       "{",
-      rep($.enumerator),
+      rep(choice($.enumerator, alias($._enum_use_clause, $.trait_use_clause))),
       "}",
     ),
   /**
@@ -882,6 +1018,7 @@ const rules = {
   abstract_enum_class_declaration: ($) =>
     seq(
       opt($.attribute_modifier),
+      opt($.visibility_modifier),
       "abstract",
       "enum",
       "class",
@@ -890,7 +1027,13 @@ const rules = {
       opt($.extends_clause),
       field("type", $._type),
       "{",
-      rep(choice($.typed_enumerator, seq("abstract", $._type, $.identifier, ";"))),
+      rep(
+        choice(
+          $.typed_enumerator,
+          seq("abstract", $._type, $.identifier, ";"),
+          alias($._enum_use_clause, $.trait_use_clause),
+        ),
+      ),
       "}",
     ),
   /**
@@ -900,6 +1043,7 @@ const rules = {
   enum_class_declaration: ($) =>
     seq(
       opt($.attribute_modifier),
+      opt($.visibility_modifier),
       "enum",
       "class",
       field("name", $.identifier),
@@ -907,13 +1051,13 @@ const rules = {
       field("type", $._type),
       opt($.extends_clause),
       "{",
-      rep($.typed_enumerator),
+      rep(choice($.typed_enumerator, alias($._enum_use_clause, $.trait_use_clause))),
       "}",
     ),
 
   enum_class_label: ($) => seq(field("enum_class", opt($.qualified_identifier)), "#", $.identifier),
 
-  enumerator: ($) => seq($.identifier, "=", $._expression, ";"),
+  enumerator: ($) => seq(choice($.identifier, alias("use", $.identifier)), "=", $._expression, ";"),
 
   typed_enumerator: ($) => seq($._type, $.enumerator),
 
@@ -932,7 +1076,8 @@ const rules = {
 
   // Modifiers
 
-  _member_modifier: ($) => choice($.visibility_modifier, $.static_modifier, $.abstract_modifier, $.final_modifier),
+  _member_modifier: ($) =>
+    choice($.visibility_modifier, $.static_modifier, $.abstract_modifier, $.final_modifier, $.readonly_modifier),
 
   _class_modifier: ($) => choice($.abstract_modifier, $.final_modifier),
 
@@ -949,6 +1094,12 @@ const rules = {
   attribute_modifier: ($) => seq("<<", com($.qualified_identifier, opt($.arguments), ","), ">>"),
 
   inout_modifier: ($) => "inout",
+
+  readonly_modifier: ($) => base_prec(19, "readonly"),
+
+  named_modifier: ($) => "named",
+
+  optional_parameter_modifier: ($) => "optional",
 
   variadic_modifier: ($) => "...",
 
@@ -1040,7 +1191,7 @@ const rules = {
       field("body", $.compound_statement),
     ),
 
-  _anonymous_function_use_clause: ($) => seq("use", "(", com($.variable, ","), ")"),
+  _anonymous_function_use_clause: ($) => seq("use", "(", opt(com($.variable, ",")), ")"),
 
   // See https://github.com/hhvm/xhp-lib/pull/276 for deprecation info
   xhp_children_declaration: ($) => seq("children", com($._xhp_attribute_expression), ";"),
@@ -1122,5 +1273,10 @@ module.exports = grammar({
     [$.qualified_identifier],
     [$.qualified_identifier, $.use_type],
     [$.list_expression],
+    [$.prefix_unary_expression, $.readonly_modifier],
+    [$.prefix_unary_expression, $.postfix_unary_expression],
+    [$.switch_case],
+    [$.switch_default],
+    [$._type_modifier, $.field_specifier],
   ],
 });

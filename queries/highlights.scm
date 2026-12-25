@@ -26,6 +26,14 @@
   "type"
   "new"
   "throw"
+  "case"
+  "module"
+  "nameof"
+  "newctx"
+  "package"
+  "readonly"
+  "upcast"
+  "with"
 ] @keyword
 
 (type_specifier) @type

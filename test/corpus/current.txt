@@ -1,0 +1,458 @@
+=====================
+Current: shebang
+=====================
+
+#!/usr/bin/env hhvm
+<?hh
+$x = 1;
+
+---
+
+(script
+  (shebang)
+  (expression_statement
+    (binary_expression
+      (variable)
+      (integer))))
+
+=====================
+Current: nameof
+=====================
+
+$m = dict[nameof A => 'a'];
+is_a($x, nameof \N\B, true);
+
+---
+
+(script
+  (expression_statement
+    (binary_expression
+      (variable)
+      (array
+        (array_type)
+        (element_initializer
+          (nameof_expression
+            (qualified_identifier
+              (identifier)))
+          (string)))))
+  (expression_statement
+    (call_expression
+      (qualified_identifier
+        (identifier))
+      (arguments
+        (argument
+          (variable))
+        (argument
+          (nameof_expression
+            (qualified_identifier
+              (identifier)
+              (identifier))))
+        (argument
+          (true))))))
+
+=====================
+Current: case type
+=====================
+
+<<__Sealed>>
+internal case type Box<+T> as mixed = | int | (function(): T) | vec<T> where T super int;
+
+---
+
+(script
+  (case_type_declaration
+    (attribute_modifier
+      (qualified_identifier
+        (identifier)))
+    (visibility_modifier)
+    (identifier)
+    (type_parameters
+      (type_parameter
+        (covariant_modifier)
+        (identifier)))
+    (type_specifier)
+    (case_type_variant
+      (type_specifier))
+    (case_type_variant
+      (function_type_specifier
+        (type_specifier
+          (qualified_identifier
+            (identifier)))))
+    (case_type_variant
+      (type_specifier
+        (type_arguments
+          (type_specifier
+            (qualified_identifier
+              (identifier)))))
+      (where_clause
+        (where_constraint
+          (type_specifier
+            (qualified_identifier
+              (identifier)))
+          (type_specifier))))))
+
+=====================
+Current: modules
+=====================
+
+module foo.bar;
+new module foo.bar {}
+internal function f(): void {}
+
+---
+
+(script
+  (module_membership_declaration
+    (module_name
+      (identifier)
+      (identifier)))
+  (module_declaration
+    (module_name
+      (identifier)
+      (identifier)))
+  (function_declaration
+    (visibility_modifier)
+    (identifier)
+    (parameters)
+    (type_specifier)
+    (compound_statement)))
+
+=====================
+Current: readonly
+=====================
+
+class A {
+  public function __construct(private readonly Foo $foo) {}
+  public readonly function f(readonly vec<int> $x): readonly Foo {
+    $g = (readonly $y) ==> readonly $y;
+  }
+}
+
+---
+
+(script
+  (class_declaration
+    (identifier)
+    (member_declarations
+      (method_declaration
+        (visibility_modifier)
+        (identifier)
+        (parameters
+          (parameter
+            (visibility_modifier)
+            (readonly_modifier)
+            (type_specifier
+              (qualified_identifier
+                (identifier)))
+            (variable)))
+        (compound_statement))
+      (method_declaration
+        (visibility_modifier)
+        (readonly_modifier)
+        (identifier)
+        (parameters
+          (parameter
+            (readonly_modifier)
+            (type_specifier
+              (type_arguments
+                (type_specifier)))
+            (variable)))
+        (readonly_modifier)
+        (type_specifier
+          (qualified_identifier
+            (identifier)))
+        (compound_statement
+          (expression_statement
+            (binary_expression
+              (variable)
+              (lambda_expression
+                (parameters
+                  (parameter
+                    (readonly_modifier)
+                    (variable)))
+                (prefix_unary_expression
+                  (variable))))))))))
+
+=====================
+Current: require class and enum use
+=====================
+
+trait T {
+  require class C;
+  require this as D;
+}
+enum E: int {
+  use F;
+  use = 1;
+}
+
+---
+
+(script
+  (trait_declaration
+    (identifier)
+    (member_declarations
+      (require_class_clause
+        (type_specifier
+          (qualified_identifier
+            (identifier))))
+      (require_this_as_clause
+        (type_specifier
+          (qualified_identifier
+            (identifier))))))
+  (enum_declaration
+    (identifier)
+    (type_specifier)
+    (trait_use_clause
+      (type_specifier
+        (qualified_identifier
+          (identifier))))
+    (enumerator
+      (identifier)
+      (integer))))
+
+=====================
+Current: splat parameters
+=====================
+
+function f<Targs as (mixed...)>(...Targs $args): void {}
+type L = shape('a' => int, string...);
+
+---
+
+(script
+  (function_declaration
+    (identifier)
+    (type_parameters
+      (type_parameter
+        (identifier)
+        (tuple_type_specifier
+          (type_specifier)
+          (variadic_modifier))))
+    (parameters
+      (parameter
+        (variadic_modifier)
+        (type_specifier
+          (qualified_identifier
+            (identifier)))
+        (variable)))
+    (type_specifier)
+    (compound_statement))
+  (alias_declaration
+    (identifier)
+    (shape_type_specifier
+      (field_specifier
+        (string)
+        (type_specifier))
+      (type_specifier)
+      (open_modifier))))
+
+=====================
+Current: named parameters
+=====================
+
+function f(named int $a, optional inout int $b): void {}
+type F = (function(optional named int $a): void);
+
+---
+
+(script
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (named_modifier)
+        (type_specifier)
+        (variable))
+      (parameter
+        (optional_parameter_modifier)
+        (inout_modifier)
+        (type_specifier)
+        (variable)))
+    (type_specifier)
+    (compound_statement))
+  (alias_declaration
+    (identifier)
+    (function_type_specifier
+      (optional_parameter_modifier)
+      (named_modifier)
+      (type_specifier)
+      (variable)
+      (type_specifier))))
+
+=====================
+Current: context constants
+=====================
+
+class C {
+  abstract const ctx C as [write_props] super [defaults];
+  protected const ctx D super [defaults] = [HH\Contexts\defaults];
+}
+newctx X as [write_props];
+function f()[\X]: void {}
+
+---
+
+(script
+  (class_declaration
+    (identifier)
+    (member_declarations
+      (context_const_declaration
+        (abstract_modifier)
+        (identifier)
+        (capability_list
+          (capability
+            (identifier)))
+        (capability_list
+          (capability
+            (identifier))))
+      (context_const_declaration
+        (visibility_modifier)
+        (identifier)
+        (capability_list
+          (capability
+            (identifier)))
+        (capability_list
+          (capability
+            (qualified_identifier))))))
+  (context_alias_declaration
+    (identifier)
+    (capability_list
+      (capability
+        (identifier))))
+  (function_declaration
+    (identifier)
+    (parameters)
+    (capability_list
+      (capability
+        (qualified_identifier)))
+    (type_specifier)
+    (compound_statement)))
+
+=====================
+Current: type constant bounds
+=====================
+
+abstract class C {
+  abstract const type T as arraykey super int;
+  <<__A>> abstract const Category X;
+  const int Y;
+}
+
+---
+
+(script
+  (class_declaration
+    (abstract_modifier)
+    (identifier)
+    (member_declarations
+      (type_const_declaration
+        (abstract_modifier)
+        (identifier)
+        (type_specifier)
+        (type_specifier))
+      (const_declaration
+        (attribute_modifier
+          (qualified_identifier
+            (identifier)))
+        (abstract_modifier)
+        (type_specifier
+          (qualified_identifier
+            (identifier)))
+        (const_declarator
+          (identifier)))
+      (const_declaration
+        (type_specifier)
+        (const_declarator
+          (identifier))))))
+
+=====================
+Current: type refinements
+=====================
+
+type A = I with { type T as int; ctx C = []; };
+
+---
+
+(script
+  (alias_declaration
+    (identifier)
+    (type_refinement
+      (type_specifier
+        (qualified_identifier
+          (identifier)))
+      (type_refinement_member
+        (identifier)
+        (type_specifier))
+      (type_refinement_member
+        (identifier)
+        (capability_list)))))
+
+=====================
+Current: upcast, package and member keywords
+=====================
+
+$x = $y upcast ~?vec<int>;
+if (package foo) {}
+$a->list($b);
+$f = function() use () {};
+$g = <<Foo>> async { };
+foo<reify int>();
+switch ($x) { case 1; break; default; }
+
+---
+
+(script
+  (expression_statement
+    (binary_expression
+      (variable)
+      (upcast_expression
+        (variable)
+        (type_specifier
+          (like_modifier)
+          (nullable_modifier)
+          (type_arguments
+            (type_specifier))))))
+  (if_statement
+    (parenthesized_expression
+      (package_expression
+        (identifier)))
+    (compound_statement))
+  (expression_statement
+    (call_expression
+      (selection_expression
+        (variable)
+        (identifier))
+      (arguments
+        (argument
+          (variable)))))
+  (expression_statement
+    (binary_expression
+      (variable)
+      (anonymous_function_expression
+        (parameters)
+        (use_clause)
+        (compound_statement))))
+  (expression_statement
+    (binary_expression
+      (variable)
+      (awaitable_expression
+        (attribute_modifier
+          (qualified_identifier
+            (identifier)))
+        (compound_statement))))
+  (expression_statement
+    (call_expression
+      (qualified_identifier
+        (identifier))
+      (type_arguments
+        (reify_modifier)
+        (type_specifier))
+      (arguments)))
+  (switch_statement
+    (parenthesized_expression
+      (variable))
+    (switch_case
+      (integer)
+      (break_statement))
+    (switch_default)))

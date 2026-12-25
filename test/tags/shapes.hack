@@ -98,3 +98,12 @@ function total_area(vec<Shape> $shapes): float {
 //                      ^ reference.call
 //                              ^ reference.call
 }
+
+new module shapes.flat {}
+//         ^ definition.module
+
+case type Size = int | float;
+//        ^ definition.type
+
+newctx Drawing as [write_props];
+//     ^ definition.type

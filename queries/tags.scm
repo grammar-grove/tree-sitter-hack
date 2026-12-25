@@ -3,7 +3,10 @@
 (namespace_declaration
   name: (qualified_identifier) @name) @definition.module
 
-; Classes, interfaces, traits, enums and type aliases
+(module_declaration
+  name: (module_name) @name) @definition.module
+
+; Classes, interfaces, traits, enums, type aliases, case types and context aliases
 (class_declaration
   name: (identifier) @name) @definition.class
 
@@ -28,6 +31,12 @@
 
 (alias_declaration
   (identifier) @name) @definition.type
+
+(case_type_declaration
+  name: (identifier) @name) @definition.type
+
+(context_alias_declaration
+  name: (identifier) @name) @definition.type
 
 ; Functions and methods
 (function_declaration

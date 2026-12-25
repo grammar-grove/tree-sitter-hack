@@ -128,7 +128,12 @@
         {
           "type": "SYMBOL",
           "name": "_collection_type"
-        },
+        }
+      ]
+    },
+    "_contextual_keyword": {
+      "type": "CHOICE",
+      "members": [
         {
           "type": "STRING",
           "value": "case"
@@ -170,6 +175,19 @@
           "value": "yield"
         }
       ]
+    },
+    "_contextual_member": {
+      "type": "PREC_LEFT",
+      "value": 23,
+      "content": {
+        "type": "ALIAS",
+        "content": {
+          "type": "SYMBOL",
+          "name": "_contextual_keyword"
+        },
+        "named": true,
+        "value": "identifier"
+      }
     },
     "qualified_identifier": {
       "type": "CHOICE",
@@ -6461,6 +6479,15 @@
                 },
                 "named": true,
                 "value": "identifier"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_contextual_member"
+                },
+                "named": true,
+                "value": "qualified_identifier"
               }
             ]
           }
@@ -8283,6 +8310,15 @@
                 },
                 "named": true,
                 "value": "identifier"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_contextual_keyword"
+                },
+                "named": true,
+                "value": "identifier"
               }
             ]
           }
@@ -8620,6 +8656,15 @@
                 "content": {
                   "type": "SYMBOL",
                   "name": "_keyword"
+                },
+                "named": true,
+                "value": "identifier"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_contextual_keyword"
                 },
                 "named": true,
                 "value": "identifier"
@@ -10410,6 +10455,7 @@
     "_collection_type",
     "_xhp_attribute_expression",
     "_keyword",
+    "_contextual_keyword",
     "_xhp_identifier"
   ],
   "supertypes": [

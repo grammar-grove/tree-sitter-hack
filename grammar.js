@@ -71,18 +71,14 @@ const rules = {
       "require_once",
       $._primitive_type,
       $._collection_type,
-      // Only reserved where a statement or expression can start, so also member names.
-      "case",
-      "list",
-      "match",
-      "module",
-      "nameof",
-      "package",
-      "readonly",
-      "upcast",
-      "use",
-      "yield",
     ),
+
+  // Only reserved where a statement or expression can start, so also member names.
+  _contextual_keyword: ($) =>
+    choice("case", "list", "match", "module", "nameof", "package", "readonly", "upcast", "use", "yield"),
+
+  // Selected like any other name, so the node is the same.
+  _contextual_member: ($) => prec.select(alias($._contextual_keyword, $.identifier)),
 
   qualified_identifier: ($) =>
     choice(seq(opt(choice($.identifier, "namespace")), rep1(seq("\\", $.identifier))), $.identifier),
@@ -738,7 +734,12 @@ const rules = {
       seq(
         choice($._variablish, $.as_expression),
         field("selection_operator", choice("?->", "->")),
-        choice($._variablish, $.braced_expression, alias($._keyword, $.identifier)),
+        choice(
+          $._variablish,
+          $.braced_expression,
+          alias($._keyword, $.identifier),
+          alias($._contextual_member, $.qualified_identifier),
+        ),
       ),
     ),
 
@@ -944,7 +945,7 @@ const rules = {
 
   _class_const_declarator: ($) =>
     seq(
-      field("name", choice($.identifier, alias($._keyword, $.identifier))),
+      field("name", choice($.identifier, alias($._keyword, $.identifier), alias($._contextual_keyword, $.identifier))),
       field(
         "value",
         // The only reason we need a separate const declarator for classes is that
@@ -982,7 +983,7 @@ const rules = {
 
   const_declarator: ($) =>
     seq(
-      field("name", choice($.identifier, alias($._keyword, $.identifier))),
+      field("name", choice($.identifier, alias($._keyword, $.identifier), alias($._contextual_keyword, $.identifier))),
       // A declaration file may leave the value out.
       field("value", opt(seq("=", $._expression))),
     ),
@@ -1252,6 +1253,7 @@ module.exports = grammar({
     $._collection_type,
     $._xhp_attribute_expression,
     $._keyword,
+    $._contextual_keyword,
     $._xhp_identifier,
   ],
 

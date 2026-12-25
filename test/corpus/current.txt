@@ -422,7 +422,8 @@ switch ($x) { case 1; break; default; }
     (call_expression
       (selection_expression
         (variable)
-        (identifier))
+        (qualified_identifier
+          (identifier)))
       (arguments
         (argument
           (variable)))))
@@ -456,3 +457,39 @@ switch ($x) { case 1; break; default; }
       (integer)
       (break_statement))
     (switch_default)))
+
+=====================
+Current: keyword member names keep their shape
+=====================
+
+$a->module;
+$a?->readonly();
+$a->case($a->use);
+
+---
+
+(script
+  (expression_statement
+    (selection_expression
+      (variable)
+      (qualified_identifier
+        (identifier))))
+  (expression_statement
+    (call_expression
+      (selection_expression
+        (variable)
+        (qualified_identifier
+          (identifier)))
+      (arguments)))
+  (expression_statement
+    (call_expression
+      (selection_expression
+        (variable)
+        (qualified_identifier
+          (identifier)))
+      (arguments
+        (argument
+          (selection_expression
+            (variable)
+            (qualified_identifier
+              (identifier))))))))
